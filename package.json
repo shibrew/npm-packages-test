@@ -1,0 +1,19 @@
+{
+  "name": "npm-hello-world-test",
+  "version": "1.0.0",
+  "description": "A hello world test package",
+  "main": "index.js",
+  "scripts": {
+    "test": "exit 0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shibrew/npm-packages-test.git"
+  },
+  "author": "shibrew",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/shibrew/npm-packages-test/issues"
+  },
+  "homepage": "https://github.com/shibrew/npm-packages-test#readme"
+}
