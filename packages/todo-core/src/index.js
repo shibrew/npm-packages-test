@@ -19,6 +19,11 @@ export const TASK_STATUS_LABELS = Object.freeze({
 
 const VALID_STATUSES = new Set(Object.values(TASK_STATUSES));
 
+export function getTaskStatusLabel(status) {
+  validateTaskStatus(status);
+  return TASK_STATUS_LABELS[status];
+}
+
 export function getDefaultDataFilePath(env = process.env) {
   if (env.TODO_DATA_FILE) {
     return resolve(env.TODO_DATA_FILE);
@@ -134,9 +139,13 @@ export class TaskStore {
   }
 
   #validateStatus(status) {
-    if (!VALID_STATUSES.has(status)) {
-      throw new TypeError(`Invalid task status "${status}". Choose: ${[...VALID_STATUSES].join(', ')}.`);
-    }
+    validateTaskStatus(status);
+  }
+}
+
+function validateTaskStatus(status) {
+  if (!VALID_STATUSES.has(status)) {
+    throw new TypeError(`Invalid task status "${status}". Choose: ${[...VALID_STATUSES].join(', ')}.`);
   }
 }
 

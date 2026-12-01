@@ -1,6 +1,6 @@
 import { Argument, Command, Option } from 'commander';
 import chalk from 'chalk';
-import { TASK_STATUSES, TASK_STATUS_LABELS } from '@shibrew/todo-core';
+import { getTaskStatusLabel, TASK_STATUSES } from '@shibrew/todo-core';
 
 const statusChoices = Object.values(TASK_STATUSES);
 
@@ -21,7 +21,7 @@ export function createProgram({ store, writeLine = console.log } = {}) {
     .option('-d, --description <text>', 'task description')
     .action(async (title, options) => {
       const task = await store.createTask({ title, description: options.description });
-      writeLine(`Created task "${task.title}" (${task.id}).`);
+      writeLine(`Created task "${task.title}" (${task.id}) with status ${getTaskStatusLabel(task.status)}.`);
     });
 
   program
@@ -50,7 +50,7 @@ export function createProgram({ store, writeLine = console.log } = {}) {
     .addArgument(new Argument('<status>', 'new status').choices(statusChoices))
     .action(async (id, status) => {
       const task = await store.updateTaskStatus(id, status);
-      writeLine(`Moved "${task.title}" to ${TASK_STATUS_LABELS[task.status]}.`);
+      writeLine(`Moved "${task.title}" to ${getTaskStatusLabel(task.status)}.`);
     });
 
   program
@@ -66,7 +66,7 @@ export function createProgram({ store, writeLine = console.log } = {}) {
 }
 
 function formatStatus(status) {
-  const label = TASK_STATUS_LABELS[status];
+  const label = getTaskStatusLabel(status);
   if (status === TASK_STATUSES.COMPLETED) {
     return chalk.green(label);
   }

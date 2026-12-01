@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { TASK_STATUSES, TaskStore } from '../src/index.js';
+import { getTaskStatusLabel, TASK_STATUSES, TaskStore } from '../src/index.js';
 
 async function createStore(t) {
   const directory = await mkdtemp(join(tmpdir(), 'todo-core-'));
@@ -41,6 +41,14 @@ test('rejects invalid titles, statuses, and unknown task IDs', async (t) => {
   await assert.rejects(store.listTasks({ status: 'started' }), /Invalid task status/);
   await assert.rejects(store.updateTaskStatus('missing', TASK_STATUSES.BLOCKED), /No task found/);
   await assert.rejects(store.deleteTask('missing'), /No task found/);
+});
+
+test('returns readable labels for valid task statuses', () => {
+  assert.deepEqual(
+    Object.values(TASK_STATUSES).map(getTaskStatusLabel),
+    ['To-Do', 'In Progress', 'Blocked', 'Completed'],
+  );
+  assert.throws(() => getTaskStatusLabel('started'), /Invalid task status/);
 });
 
 test('reports malformed task data instead of treating it as an empty list', async (t) => {

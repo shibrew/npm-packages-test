@@ -20,6 +20,7 @@ test('CLI creates, filters, moves, and deletes persisted tasks', async (t) => {
   await run('create', 'Plan release', '--description', 'Prepare notes');
   const [task] = await store.listTasks();
   assert.equal(task.title, 'Plan release');
+  assert.match(output[0], /To-Do/);
 
   await run('move', task.id, TASK_STATUSES.BLOCKED);
   assert.match(output.at(-1), /Blocked/);
