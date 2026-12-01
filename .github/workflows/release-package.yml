@@ -1,33 +1,61 @@
-name: Node.js Package
+name: Release npm packages
 
 on:
-  release:
-    types: [created]
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: package-release-main
+  cancel-in-progress: false
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 20
+          cache: npm
       - run: npm ci
-      - run: npm test
-
-  publish-gpr:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 20
-          registry-url: https://npm.pkg.github.com/
-      - run: npm ci
-      - run: npm publish
         env:
-          NODE_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm test
+      - name: Prepare versions for affected packages
+        id: prepare
+        env:
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: node .github/scripts/prepare-release.mjs
+      - name: Publish todo-core
+        if: steps.prepare.outputs.core == 'true'
+        run: node .github/scripts/publish-package.mjs @shibrew/todo-core
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish todo-cli
+        if: steps.prepare.outputs.cli == 'true'
+        run: node .github/scripts/publish-package.mjs @shibrew/todo-cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit package version updates
+        if: steps.prepare.outputs.packages != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json packages/todo-core/package.json packages/todo-cli/package.json
+          if git diff --cached --quiet; then
+            echo "No package version changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: bump published package versions"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main

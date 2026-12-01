@@ -7,8 +7,11 @@
     "npm-hello-world-test": "./src/index.js"
   },
   "scripts": {
-    "test": "exit 0"
+    "test": "npm run test --workspaces --if-present"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shibrew/npm-packages-test.git"
