@@ -1,6 +1,6 @@
 {
   "name": "@shibrew/todo-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A local command-line To-Do manager",
   "type": "module",
   "main": "./src/cli.js",

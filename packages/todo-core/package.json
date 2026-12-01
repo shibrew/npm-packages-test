@@ -1,6 +1,6 @@
 {
   "name": "@shibrew/todo-core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Task management and local JSON persistence for todo-cli",
   "type": "module",
   "main": "./src/index.js",
